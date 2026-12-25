@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POOP KOMBAT: Beef's Wilderness & Squad Arena</title>
+  <style>
+    :root {
+      --obsidian: #0a080c;
+      --crimson: #a81022;
+      --crimson-bright: #e61e35;
+      --gold: #f5b82e;
+      --gold-dark: #9c6b12;
+      --hp-green: #2ee66b;
+      --text: #f3ece0;
+      --muted: #b3a496;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 16, 34, 0.35), transparent 55%),
+        linear-gradient(180deg, #130d18 0%, #070609 100%);
+      padding: 10px 14px 20px;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+
+    .tab-btn {
+      flex: 1 1 220px;
+      border: 2px solid #49384a;
+      background: linear-gradient(180deg, #251d2b, #140f19);
+      color: #d8cbb8;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .tab-btn:hover { border-color: var(--gold); color: #fff; }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #b81428, #630813);
+      border-color: var(--gold);
+      color: #ffe394;
+      box-shadow: 0 0 16px rgba(230, 30, 53, 0.45);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .mk-panel {
+      background: linear-gradient(180deg, #211a27 0%, #120e17 100%);
+      border: 2px solid #5c4429;
+      box-shadow: inset 0 0 0 1px rgba(245, 184, 46, 0.16), 0 8px 22px rgba(0, 0, 0, 0.65);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+
+    .game-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    .game-title h1 {
+      margin: 0;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: clamp(1.42rem, 3vw, 2rem);
+      letter-spacing: 1.8px;
+      background: linear-gradient(180deg, #fff2b2 0%, #f5b82e 55%, #b85d0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.9));
+    }
+
+    .game-title p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .phase-badge {
+      background: linear-gradient(180deg, #8f0f1d, #47060d);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 1px;
+      color: #ffe28a;
+    }
+
+    .mk-small-btn {
+      border: 2px solid #7a5c2e;
+      background: linear-gradient(180deg, #2d2435, #18131d);
+      color: #f3e4c2;
+      font-family: Impact, "Arial Black", sans-serif;
+      letter-spacing: 0.8px;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mk-small-btn:hover { border-color: var(--gold); color: #fff; background: #3b2a42; }
+    .shop-open-btn {
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #a66c0a, #5c3704);
+      color: #fff3b8;
+      font-family: Impact, "Arial Black", sans-serif;
+      letter-spacing: 0.9px;
+      font-size: 0.88rem;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 184, 46, 0.35);
+    }
+    .shop-open-btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
+    .boss-select-btn {
+      border: 2px solid #ff4d6d;
+      background: linear-gradient(180deg, #9c0c24, #4a0612);
+      color: #ffe8c2;
+      font-family: Impact, "Arial Black", sans-serif;
+      letter-spacing: 0.9px;
+      font-size: 0.88rem;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(230, 30, 53, 0.42);
+    }
+    .boss-select-btn:hover { border-color: var(--gold); filter: brightness(1.15); transform: translateY(-1px); }
+
+    /* ⚡ BOSS SELECT (SKIP TO ANY BOSS) ARCADE MODAL */
+    .boss-section-title {
+      font-family: Impact, "Arial Black", sans-serif; letter-spacing: 1.2px;
+      color: var(--gold); font-size: 1rem; margin: 12px 0 7px;
+      border-bottom: 1px solid #4d3824; padding-bottom: 4px;
+    }
+    .boss-warp-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px;
+    }
+    .warp-card {
+      border: 2px solid #594128; border-radius: 7px; padding: 7px;
+      background: linear-gradient(180deg, #251a2e, #120d17); color: #fff;
+      cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; font-family: inherit;
+    }
+    .warp-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 0 14px rgba(245, 184, 46, 0.35); }
+    .warp-card img { width: 46px; height: 46px; border-radius: 5px; object-fit: cover; border: 2px solid var(--gold-dark); flex-shrink: 0; }
+    .warp-card strong { display: block; font-family: Impact, sans-serif; font-size: 0.86rem; color: #ffe799; letter-spacing: 0.5px; }
+    .warp-card span { display: block; font-size: 0.72rem; color: #c7b5a1; }
+    .lexi-featured-card {
+      margin-top: 6px; padding: 14px; border-radius: 9px;
+      border: 3px solid var(--gold);
+      background: linear-gradient(135deg, #4b0d19 0%, #261224 55%, #4a3109 100%);
+      box-shadow: 0 0 26px rgba(245, 184, 46, 0.35);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .lexi-featured-info { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 250px; }
+    .lexi-featured-info img {
+      width: 86px; height: 86px; border-radius: 8px; object-fit: cover;
+      border: 3px solid var(--gold); box-shadow: 0 0 18px rgba(255, 212, 71, 0.55);
+    }
+    .lexi-featured-info h3 { margin: 0; font-family: Impact, sans-serif; color: var(--gold); font-size: 1.32rem; letter-spacing: 1px; }
+    .lexi-featured-info p { margin: 4px 0 0; font-size: 0.85rem; color: #f5dfc0; }
+    .lexi-warp-actions { display: flex; flex-direction: column; gap: 7px; min-width: 210px; }
+    .lexi-fight-btn {
+      border: 2px solid var(--gold); border-radius: 7px; padding: 10px 14px;
+      background: linear-gradient(180deg, #d99316, #8f0f1d); color: #fff;
+      font-family: Impact, sans-serif; font-size: 1rem; letter-spacing: 1px; cursor: pointer;
+    }
+    .lexi-fight-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .golden-spawn-btn {
+      border: 2px solid #ffe394; border-radius: 7px; padding: 8px 12px;
+      background: linear-gradient(180deg, #75530d, #3b2604); color: #fff3b8;
+      font-family: Impact, sans-serif; font-size: 0.88rem; letter-spacing: 0.8px; cursor: pointer;
+    }
+    .golden-spawn-btn:hover { filter: brightness(1.15); }
+
+    /* 🐱 WHISKERS THE CAT'S KOMBAT SHOP MODAL */
+    .shop-modal {
+      position: fixed; inset: 0; background: rgba(6, 4, 10, 0.88); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(5px);
+    }
+    .shop-modal.hidden { display: none; }
+    .shop-window {
+      width: 100%; max-width: 900px; max-height: 92vh; overflow-y: auto;
+      background: linear-gradient(180deg, #211728 0%, #100b15 100%);
+      border: 3px solid var(--gold); border-radius: 10px; padding: 16px 18px;
+      box-shadow: 0 0 40px rgba(245, 184, 46, 0.3), 0 18px 48px rgba(0, 0, 0, 0.85);
+    }
+    .shop-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-bottom: 2px solid #4e3924; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .shop-keeper { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px; }
+    .shop-keeper img {
+      width: 82px; height: 82px; border-radius: 8px; object-fit: cover;
+      border: 3px solid var(--gold); box-shadow: 0 0 16px rgba(245, 184, 46, 0.4);
+    }
+    .shop-keeper h2 { margin: 0; font-family: Impact, "Arial Black", sans-serif; color: var(--gold); letter-spacing: 1.4px; font-size: 1.45rem; }
+    .shop-quote {
+      margin: 4px 0 0; background: rgba(0,0,0,0.45); border: 1px solid #6b4e27;
+      border-radius: 6px; padding: 6px 10px; font-size: 0.88rem; color: #ffe8b3;
+    }
+    .shop-wallet {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .wallet-pill {
+      background: #120c18; border: 2px solid var(--gold); border-radius: 8px;
+      padding: 8px 14px; font-family: Impact, sans-serif; font-size: 1.25rem; color: var(--gold);
+    }
+    .shop-close-btn {
+      border: 2px solid #8f0f1d; background: #4a0810; color: #fff;
+      font-family: Impact, sans-serif; font-size: 1rem; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    }
+    .shop-close-btn:hover { background: #a81022; border-color: var(--gold); }
+    .shop-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px;
+    }
+    .shop-card {
+      background: linear-gradient(180deg, #271c30, #140e1a);
+      border: 2px solid #594128; border-radius: 8px; padding: 11px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .shop-card.owned { border-color: var(--hp-green); background: linear-gradient(180deg, #163022, #0d1a13); }
+    .shop-card.hp-upgrade-card {
+      grid-column: 1 / -1;
+      border-color: #2ee66b;
+      background: linear-gradient(135deg, #123320 0%, #1d1528 55%, #3a230b 100%);
+      box-shadow: 0 0 18px rgba(46, 230, 107, 0.22);
+    }
+    .hp-preview-bar {
+      height: 14px; background: #140d18; border: 2px solid var(--gold); border-radius: 5px;
+      overflow: hidden; margin-top: 6px; width: 100%; max-width: 360px;
+    }
+    .hp-preview-fill {
+      height: 100%; background: linear-gradient(90deg, #2ee66b, #9ef01a, #ffd447);
+      transition: width 0.3s ease;
+    }
+    .shop-section-divider {
+      grid-column: 1 / -1;
+      font-family: Impact, "Arial Black", sans-serif;
+      letter-spacing: 1.3px;
+      color: var(--gold);
+      font-size: 1.08rem;
+      border-bottom: 2px solid #594128;
+      padding: 6px 0 4px;
+      margin-top: 4px;
+    }
+    .shop-card.outfit-card { border-color: #8a4fff; background: linear-gradient(180deg, #251936, #130d1c); }
+    .shop-card.outfit-card.equipped-outfit { border-color: var(--gold); box-shadow: 0 0 16px rgba(245, 184, 46, 0.35); }
+    .shop-card.starter-card { border-color: #38b6ff; background: linear-gradient(180deg, #162436, #0c141f); }
+    .starter-icon-box {
+      width: 68px; height: 68px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 2.3rem;
+      background: radial-gradient(circle, #1d4e78, #0b1826);
+      border: 2px solid #4cc9f0; box-shadow: 0 0 12px rgba(76, 201, 240, 0.3);
+    }
+    .starter-move-btn {
+      background: linear-gradient(180deg, #0077b6, #023e8a) !important;
+      border-color: #4cc9f0 !important;
+      box-shadow: 0 0 12px rgba(76, 201, 240, 0.35);
+    }
+    .outfit-thumb { object-fit: contain !important; background: radial-gradient(circle, #2f2042, #0d0814) !important; padding: 3px; }
+
+    /* 🎄 CHRISTMAS MOM POP-UP, ⚠️ AMBUSH CHOICE, & 🎉 CONGRATULATIONS MODALS */
+    .popup-card {
+      width: 100%; max-width: 540px; text-align: center;
+      background: linear-gradient(180deg, #24172d 0%, #110b17 100%);
+      border: 3px solid var(--gold); border-radius: 12px; padding: 24px 22px;
+      box-shadow: 0 0 42px rgba(245, 184, 46, 0.35), 0 18px 48px rgba(0, 0, 0, 0.88);
+    }
+    .popup-card.christmas-card {
+      background: radial-gradient(circle at top, #4d0c18 0%, #17331e 58%, #0d1c12 100%);
+      border: 4px solid #ffd447;
+      box-shadow: 0 0 50px rgba(255, 212, 71, 0.45), 0 0 28px rgba(46, 230, 107, 0.35);
+    }
+    .popup-card.congrats-card {
+      background: radial-gradient(circle at top, #5e3d06 0%, #2b1322 60%, #120914 100%);
+      border: 4px solid #ffe394;
+      box-shadow: 0 0 55px rgba(255, 212, 71, 0.55);
+    }
+    .popup-card h2 {
+      margin: 6px 0 8px; font-family: Impact, "Arial Black", sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: 1.8px; color: #ffe394;
+      text-shadow: 0 3px 0 #000, 0 0 18px rgba(245, 184, 46, 0.5);
+    }
+    .popup-card p { margin: 8px 0 16px; color: #f5e6d3; font-size: 1.02rem; line-height: 1.45; }
+    .popup-portrait {
+      width: 112px; height: 112px; border-radius: 10px; object-fit: cover;
+      border: 3px solid var(--gold); box-shadow: 0 0 20px rgba(245, 184, 46, 0.45);
+      margin-bottom: 8px;
+    }
+    .popup-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .popup-btn-primary {
+      border: 2px solid var(--gold); border-radius: 8px; padding: 12px 22px;
+      background: linear-gradient(180deg, #c9182c, #6e0814); color: #fff;
+      font-family: Impact, "Arial Black", sans-serif; font-size: 1.08rem; letter-spacing: 1px; cursor: pointer;
+    }
+    .popup-btn-primary:hover { filter: brightness(1.15); transform: translateY(-2px); }
+    .popup-btn-secondary {
+      border: 2px solid #8a7760; border-radius: 8px; padding: 12px 22px;
+      background: linear-gradient(180deg, #2e2438, #17121d); color: #f2e4ce;
+      font-family: Impact, "Arial Black", sans-serif; font-size: 1.05rem; letter-spacing: 1px; cursor: pointer;
+    }
+    .popup-btn-secondary:hover { border-color: var(--gold); color: #fff; transform: translateY(-2px); }
+    .popup-btn-festive {
+      border: 3px solid #ffe394; border-radius: 8px; padding: 13px 26px;
+      background: linear-gradient(180deg, #1b8a4e, #0d4f2b); color: #fff;
+      font-family: Impact, "Arial Black", sans-serif; font-size: 1.15rem; letter-spacing: 1.2px; cursor: pointer;
+      box-shadow: 0 0 20px rgba(46, 230, 107, 0.45);
+    }
+    .popup-btn-festive:hover { filter: brightness(1.15); transform: translateY(-2px); }
+    .shop-card-head { display: flex; gap: 10px; align-items: center; }
+    .shop-card-head img {
+      width: 68px; height: 68px; border-radius: 6px; object-fit: cover;
+      border: 2px solid var(--gold-dark); background: #0b080e; flex-shrink: 0;
+    }
+    .shop-owner-tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 900; text-transform: uppercase;
+      background: #4b151e; color: #ffe394; border: 1px solid var(--gold-dark);
+      border-radius: 4px; padding: 2px 6px; margin-bottom: 3px;
+    }
+    .shop-card h3 { margin: 0; font-family: Impact, sans-serif; letter-spacing: 0.8px; color: var(--gold); font-size: 1.05rem; }
+    .shop-move-name { font-size: 0.78rem; font-weight: 900; color: #4ef2b1; }
+    .shop-desc { font-size: 0.82rem; color: #d4c5b4; margin: 0; flex: 1; }
+    .shop-buy-btn {
+      border: 2px solid var(--gold); border-radius: 6px; padding: 9px 12px;
+      background: linear-gradient(180deg, #b81428, #630813); color: #fff;
+      font-family: Impact, sans-serif; font-size: 0.96rem; letter-spacing: 0.9px; cursor: pointer;
+    }
+    .shop-buy-btn:hover:not(:disabled) { filter: brightness(1.14); }
+    .shop-buy-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .shop-buy-btn.equipped {
+      background: linear-gradient(180deg, #1b8a4e, #0d4727); border-color: var(--hp-green); color: #eafff2; opacity: 1;
+    }
+
+    .wild-set-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
+    .wild-set-tabs.hidden { display: none; }
+    .set-tab-btn {
+      border: 2px solid #57412b; border-radius: 7px; padding: 7px 10px;
+      background: linear-gradient(180deg, #24192b, #120d17); color: #dbc8b2;
+      font-family: Impact, "Arial Black", sans-serif; letter-spacing: 0.9px; font-size: 0.88rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .set-tab-btn:hover { border-color: var(--gold); color: #fff; }
+    .set-tab-btn.active {
+      border-color: var(--gold); color: #ffe799;
+      background: linear-gradient(180deg, #6e121f, #33080e);
+      box-shadow: 0 0 14px rgba(245, 184, 46, 0.35);
+    }
+    .set-tab-btn.cleared { border-color: var(--hp-green); }
+    .set-tab-badge {
+      font-family: "Trebuchet MS", sans-serif; font-weight: 900; font-size: 0.72rem;
+      background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(245, 184, 46, 0.45);
+      padding: 2px 7px; border-radius: 999px; color: var(--gold);
+    }
+    .set-tab-btn.cleared .set-tab-badge { color: var(--hp-green); border-color: var(--hp-green); }
+
+    .roster-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 7px; margin-bottom: 10px; }
+
+    .boss-chip {
+      display: flex; align-items: center; gap: 8px;
+      border: 2px solid #453545;
+      background: linear-gradient(180deg, #201926, #110d15);
+      color: var(--text); border-radius: 7px; padding: 5px 8px; text-align: left; font-family: inherit; cursor: pointer;
+    }
+    .boss-chip:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .boss-chip.next-up { border-color: var(--gold); background: linear-gradient(180deg, #4b151e, #24090f); box-shadow: 0 0 12px rgba(245, 184, 46, 0.35); }
+    .boss-chip.rematch-ready { border-color: #ff4d6d; }
+    .boss-chip.mastered { border-color: var(--hp-green); }
+
+    .chip-thumb { width: 36px; height: 36px; border-radius: 5px; object-fit: cover; border: 1px solid var(--gold-dark); background: #0d0a10; flex-shrink: 0; }
+    .chip-info { min-width: 0; }
+    .chip-name { font-weight: 900; font-size: 0.84rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chip-tag { font-size: 0.7rem; color: var(--gold); display: block; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .stat-box { background: linear-gradient(180deg, #1b1522, #0f0c14); border: 1px solid #4e3a28; border-radius: 6px; padding: 6px 10px; text-align: center; }
+    .stat-box small { display: block; font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); }
+    .stat-box strong { font-family: Impact, "Arial Black", sans-serif; font-size: 1.32rem; color: var(--gold); }
+    .stink-wrap { margin-top: 3px; height: 8px; background: #261f2e; border-radius: 4px; overflow: hidden; border: 1px solid #453a2a; }
+    .stink-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #52b788, #9ef01a, #ffd447); transition: width 0.3s ease; }
+
+    .canvas-shell {
+      position: relative; border-radius: 8px; overflow: hidden;
+      border: 3px solid #8a6427;
+      box-shadow: 0 0 0 2px #140f17, 0 14px 36px rgba(0, 0, 0, 0.8);
+      background: #0a080c; margin-bottom: 9px;
+    }
+    .canvas-shell.boss-active { border-color: var(--crimson-bright); box-shadow: 0 0 26px rgba(230, 30, 53, 0.55); }
+    .canvas-shell::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 3px);
+    }
+    #gameCanvas { display: block; width: 100%; height: auto; }
+
+    .squad-select-overlay {
+      position: absolute; inset: 0; background: rgba(8, 5, 12, 0.92); z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center;
+    }
+    .squad-select-overlay.hidden { display: none; }
+    .select-title { font-family: Impact, "Arial Black", sans-serif; font-size: clamp(1.3rem, 3vw, 2rem); color: var(--gold); letter-spacing: 2px; margin: 0 0 4px; }
+    .select-sub { color: #d7c7b8; font-size: 0.92rem; margin: 0 0 14px; }
+    .select-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: 100%; max-width: 820px; }
+    @media (max-width: 720px) { .select-grid { grid-template-columns: repeat(3, 1fr); } }
+    .select-card { border: 2px solid #6b4e27; background: linear-gradient(180deg, #271b2e, #120c18); border-radius: 8px; padding: 6px; cursor: pointer; color: #fff; font-family: inherit; }
+    .select-card:hover { transform: translateY(-4px) scale(1.03); border-color: var(--gold); box-shadow: 0 0 18px rgba(245, 184, 46, 0.55); }
+    .select-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 5px; display: block; }
+    .select-card strong { display: block; margin-top: 6px; font-family: Impact, sans-serif; font-size: 0.9rem; color: var(--gold); }
+    .select-card span { display: block; font-size: 0.7rem; color: #cbbba8; }
+
+    .status-banner {
+      background: linear-gradient(90deg, #16101c, #24192b, #16101c);
+      border: 2px solid #594128; border-radius: 6px; padding: 9px 14px; text-align: center;
+      font-size: 1rem; font-weight: 800; margin-bottom: 9px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .status-banner.boss-banner { background: linear-gradient(90deg, #3b0710, #7a0d1c, #3b0710); border-color: var(--gold); color: #fff0be; }
+
+    .tag-team-bar { background: linear-gradient(180deg, #1d1526, #100c16); border: 2px solid var(--gold); border-radius: 8px; padding: 8px 10px; margin-bottom: 9px; }
+    .tag-team-bar.hidden { display: none; }
+    .tag-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.82rem; flex-wrap: wrap; gap: 6px; }
+    .tag-header strong { font-family: Impact, "Arial Black", sans-serif; letter-spacing: 1px; color: var(--gold); font-size: 0.92rem; }
+    .tag-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+    @media (max-width: 720px) { .tag-grid { grid-template-columns: repeat(3, 1fr); } }
+    .tag-card {
+      border: 2px solid #4a3a52; background: #17111e; border-radius: 6px; padding: 5px; color: #fff;
+      font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .tag-card:hover:not(:disabled) { border-color: var(--gold); background: #291e33; transform: translateY(-2px); }
+    .tag-card.active-fighter { border-color: var(--hp-green); background: linear-gradient(180deg, #173a27, #0c2116); box-shadow: 0 0 12px rgba(46, 230, 107, 0.4); }
+    .tag-card.ko { opacity: 0.38; filter: grayscale(1); cursor: not-allowed; }
+    .tag-card.combo-ready { border-color: #ffd447; box-shadow: 0 0 14px rgba(255, 212, 71, 0.85); animation: comboPulse 0.7s ease infinite alternate; }
+    @keyframes comboPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+    .tag-card img { width: 42px; height: 42px; border-radius: 4px; object-fit: cover; border: 1px solid #6b4e27; }
+    .tag-name { font-weight: 900; font-size: 0.76rem; }
+    .tag-hp-track { width: 100%; height: 6px; background: #2c2434; border-radius: 3px; overflow: hidden; }
+    .tag-hp-fill { height: 100%; background: var(--hp-green); transition: width 0.25s ease; }
+    .tag-hp-text { font-size: 0.67rem; color: #d5c7b8; }
+
+    .walk-controls-wrap { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .walk-controls-wrap.hidden { display: none; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 42px); gap: 5px; }
+    .dpad-btn { border: 2px solid #75582a; background: linear-gradient(180deg, #302438, #19131f); color: #ffe394; font-size: 1.1rem; font-weight: 900; border-radius: 6px; cursor: pointer; }
+    .dpad-btn:active { background: #8f0f1d; border-color: var(--gold); }
+    .dpad-empty { visibility: hidden; }
+    .walk-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 9px; flex: 1; }
+
+    .action-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; }
+    .action-row.hidden { display: none; }
+
+    .action-btn {
+      border: 2px solid rgba(245, 184, 46, 0.55); border-radius: 7px; padding: 12px 10px; color: #fff;
+      font-family: Impact, "Arial Black", sans-serif; font-size: 0.98rem; letter-spacing: 0.8px; text-transform: uppercase;
+      cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 5px 0 rgba(0, 0, 0, 0.55);
+    }
+    .action-btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-2px); border-color: #fff2b2; }
+    .action-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.6); }
+    .action-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .action-btn.combo-super-btn {
+      border: 3px solid #fff3b0;
+      background: linear-gradient(180deg, #ff9f1c 0%, #e61e35 60%, #7a0614 100%) !important;
+      box-shadow: 0 0 22px rgba(255, 212, 71, 0.75), 0 5px 0 rgba(0, 0, 0, 0.6);
+      animation: comboPulse 0.65s ease infinite alternate;
+    }
+    .action-btn.item-ultimate-btn {
+      border: 3px solid #7ef9ff;
+      background: linear-gradient(180deg, #1b65d6 0%, #5b189a 65%, #2a0845 100%) !important;
+      box-shadow: 0 0 18px rgba(76, 201, 240, 0.65), 0 5px 0 rgba(0, 0, 0, 0.6);
+    }
+    .ben-mode-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: linear-gradient(90deg, #102542, #291540, #102542);
+      border: 2px solid #4cc9f0; border-radius: 8px; padding: 8px 14px; margin-bottom: 9px;
+    }
+    .ben-mode-bar.hidden { display: none; }
+    .ben-mode-info { font-size: 0.9rem; font-weight: 800; color: #d8f3ff; }
+    .ben-mode-info strong { color: var(--gold); font-family: Impact, sans-serif; letter-spacing: 0.8px; }
+    .ben-toggle-btn {
+      border: 2px solid var(--gold); border-radius: 6px; padding: 8px 16px;
+      background: linear-gradient(180deg, #e08e0b, #8a4304); color: #fff;
+      font-family: Impact, "Arial Black", sans-serif; font-size: 0.95rem; letter-spacing: 1px; cursor: pointer;
+      box-shadow: 0 0 14px rgba(245, 184, 46, 0.45);
+    }
+    .ben-toggle-btn:hover:not(:disabled) { filter: brightness(1.14); transform: translateY(-1px); }
+    .ben-toggle-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-hint { display: block; font-family: "Trebuchet MS", sans-serif; text-transform: none; letter-spacing: 0; font-size: 0.74rem; font-weight: 700; opacity: 0.92; margin-top: 3px; }
+
+    .poop-log { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; }
+    .log-pill { background: #17121e; border: 1px solid #4a394e; border-radius: 5px; padding: 4px 10px; color: #dacab5; }
+
+    /* Soundboard Tab */
+    header.sb-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .beef-avatar { width: 68px; height: 68px; border-radius: 8px; border: 3px solid var(--gold); object-fit: cover; }
+    .beef-avatar.excited { animation: bounceDog 0.4s ease infinite alternate; }
+    @keyframes bounceDog { from { transform: translateY(0) scale(1.04); } to { transform: translateY(-8px) scale(1.12); } }
+    .score-pill { background: #140f19; border: 2px solid var(--gold); border-radius: 8px; padding: 8px 16px; text-align: center; min-width: 140px; }
+    .score-pill small { display: block; font-size: 0.74rem; text-transform: uppercase; color: var(--muted); }
+    .score-pill strong { font-family: Impact, sans-serif; font-size: 1.8rem; color: var(--gold); }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .slider-group { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
+    .slider-group input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+    .badge { background: #0e0a12; border: 1px solid #594128; padding: 3px 9px; border-radius: 6px; color: var(--gold); font-weight: bold; }
+    .sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .sound-btn { position: relative; border: 2px solid #6b4e27; border-radius: 8px; padding: 18px 14px; color: #fff; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 5px 0 rgba(0,0,0,0.5); }
+    .sound-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .sound-btn.selected { border-color: var(--gold); box-shadow: 0 0 14px rgba(245,184,46,0.45); }
+    .key-hint { position: absolute; top: 8px; left: 10px; background: rgba(0,0,0,0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.74rem; font-weight: bold; }
+    .sound-emoji { font-size: 2.3rem; }
+    .sound-name { font-weight: 900; font-size: 1.02rem; }
+    .sound-pts { font-size: 0.8rem; background: rgba(0,0,0,0.35); padding: 2px 9px; border-radius: 999px; }
+    .bottom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .panel h2 { margin: 0 0 8px; font-family: Impact, sans-serif; letter-spacing: 1px; color: var(--gold); font-size: 1.15rem; }
+    .last-played { background: rgba(0,0,0,0.35); border-radius: 6px; padding: 9px 12px; margin-bottom: 10px; }
+    .reaction-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .react-btn { border: 1px solid #6b4e27; border-radius: 6px; padding: 10px; background: #241b2c; color: #fff; font-family: inherit; font-weight: bold; cursor: pointer; }
+    .react-btn:hover { border-color: var(--gold); }
+    .react-btn span { display: block; font-size: 0.78rem; color: var(--gold); }
+    .leaderboard-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .leaderboard-item { display: flex; justify-content: space-between; background: rgba(0,0,0,0.32); border-radius: 6px; padding: 8px 11px; font-weight: bold; }
+    .leaderboard-item.top { border: 1px solid var(--gold); }
+    .reset-btn { margin-top: 10px; background: transparent; border: 1px solid #6b4e27; color: #cbbba8; border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+
+    .floater { position: fixed; pointer-events: none; font-size: 2rem; animation: floatUp 1s ease-out forwards; z-index: 999; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-110px) scale(1.4); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" id="tabPoop" onclick="switchTab('poop')">⚔️ POOP KOMBAT: WILDERNESS &amp; SQUAD ARENA</button>
+      <button class="tab-btn" id="tabSound" onclick="switchTab('sound')">🎛️ BEEF'S SOUNDBOARD LAB</button>
+    </nav>
+
+    <main id="viewPoop" class="view active">
+      <section class="mk-panel game-header">
+        <div class="game-title">
+          <h1 id="mainTitle">⚔️ POOP KOMBAT: BEEF'S WILDERNESS HUNT</h1>
+          <p id="mainSubtitle">Walk Beef (WASD / Arrows) across Forest, Canyon, Swamp &amp; Tundra to find poop &amp; defeat all 5 bosses twice!</p>
+        </div>
+        <div class="header-actions">
+          <div class="phase-badge" id="roundPill">🔥 ROUND 1</div>
+          <button class="boss-select-btn" id="bossSelectBtn" onclick="openBossSelectModal()">⚡ BOSS SELECT</button>
+          <button class="shop-open-btn" id="shopOpenBtn" onclick="openCatShop()">🐱 CAT'S SHOP (💰 0)</button>
+          <button class="mk-small-btn" id="levelSwitchBtn" onclick="toggleSquadMode()">🦁 Unlock Squad Mode</button>
+        </div>
+      </section>
+
+      <section class="wild-set-tabs hidden" id="wildSetTabs"></section>
+      <section class="roster-bar" id="rosterBar"></section>
+
+      <section class="stats-bar">
+        <div class="stat-box"><small>💰 Kombat Coins</small><strong id="coinsCount">0</strong></div>
+        <div class="stat-box"><small>🏆 Kombat Wins</small><strong id="totalBossWins">0</strong></div>
+        <div class="stat-box"><small id="progressLabel">🔥 Bosses Beaten 2x</small><strong id="progressCount">0 / 5</strong></div>
+        <div class="stat-box"><small>💩 Poops Found</small><strong id="poopsEaten">0</strong></div>
+        <div class="stat-box">
+          <small>🤢 Stinky Breath</small><strong id="stinkPercent">0%</strong>
+          <div class="stink-wrap"><div class="stink-fill" id="stinkBar"></div></div>
+        </div>
+      </section>
+
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="gameCanvas" width="920" height="430"></canvas>
+        <div class="squad-select-overlay hidden" id="squadSelectOverlay">
+          <h2 class="select-title" id="selectTitle">CHOOSE YOUR FIGHTER!!</h2>
+          <p class="select-sub" id="selectSub">Pick who starts the fight—you can TAG-SWITCH anytime during battle!</p>
+          <div class="select-grid" id="selectGrid"></div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        🌲 Use WASD or Arrow Keys to walk Beef! Check the BIG BLUE ZONES on the minimap to hunt hidden poops!
+      </div>
+
+      <section class="tag-team-bar hidden" id="tagTeamBar">
+        <div class="tag-header">
+          <strong>🔄 TAG-TEAM SQUAD — CLICK ANY FIGHTER TO SWITCH MID-BATTLE! (OR PRESS TAB)</strong>
+          <span style="color:#4ef2b1;font-weight:bold;">Benched teammates recover +8 HP • Under 30 HP unlocks 🔥 BEEF TEAM-UP COMBO!</span>
+        </div>
+        <div class="tag-grid" id="tagGrid"></div>
+      </section>
+
+      <!-- 💪🗡️ BEN'S SWOLE / NORMAL MODE SWITCH BAR (Shown when playing as Ben!) -->
+      <section class="ben-mode-bar hidden" id="benModeBar">
+        <div class="ben-mode-info" id="benModeInfo">
+          <strong>💪 CURRENT FORM: SWOLE BEN</strong> — Muscle Punch unlocked! Switch to Normal Mode to wield 🗡️ Excalibur!
+        </div>
+        <button class="ben-toggle-btn" id="benToggleBtn" onclick="toggleBenBuffMode()">
+          🗡️ SWITCH TO NORMAL MODE (Key: B)
+        </button>
+      </section>
+
+      <section class="walk-controls-wrap" id="walkControls">
+        <div class="dpad" aria-label="Move Beef">
+          <div class="dpad-empty"></div>
+          <button class="dpad-btn" onmousedown="setTouchDir('up',true)" onmouseup="setTouchDir('up',false)" onmouseleave="setTouchDir('up',false)" ontouchstart="setTouchDir('up',true)" ontouchend="setTouchDir('up',false)">▲</button>
+          <div class="dpad-empty"></div>
+          <button class="dpad-btn" onmousedown="setTouchDir('left',true)" onmouseup="setTouchDir('left',false)" onmouseleave="setTouchDir('left',false)" ontouchstart="setTouchDir('left',true)" ontouchend="setTouchDir('left',false)">◀</button>
+          <button class="dpad-btn" onmousedown="setTouchDir('down',true)" onmouseup="setTouchDir('down',false)" onmouseleave="setTouchDir('down',false)" ontouchstart="setTouchDir('down',true)" ontouchend="setTouchDir('down',false)">▼</button>
+          <button class="dpad-btn" onmousedown="setTouchDir('right',true)" onmouseup="setTouchDir('right',false)" onmouseleave="setTouchDir('right',false)" ontouchstart="setTouchDir('right',true)" ontouchend="setTouchDir('right',false)">▶</button>
+        </div>
+        <div class="mk-panel" style="flex:1;margin:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="color:var(--gold);font-family:Impact,sans-serif;letter-spacing:1px;">🧭 WILDERNESS TRACKING CONTROLS</strong>
+            <div style="font-size:0.84rem;color:var(--muted);margin-top:2px;">Move Beef with <strong>WASD / Arrow Keys</strong> or the D-Pad. Search inside the <strong>big blue circles</strong> on the minimap to uncover hidden poops—and spend boss coins at <strong>🐱 Whiskers' Cat Shop</strong>!</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="action-row hidden" id="bossControls"></section>
+
+      <div class="poop-log" id="poopLog">
+        <span class="log-pill">🌲 Search inside the big blue circles on the minimap to track down hidden poops!</span>
+      </div>
+    </main>
+
+    <!-- 🐱 WHISKERS THE CAT'S KOMBAT SHOP MODAL -->
+    <div class="shop-modal hidden" id="shopModal" onclick="if(event.target.id==='shopModal') closeCatShop()">
+      <div class="shop-window">
+        <div class="shop-top">
+          <div class="shop-keeper">
+            <img src="assets/shop_cat.jpg" alt="Whiskers the Cat Merchant" />
+            <div>
+              <h2>🐱 WHISKERS' KOMBAT SHOP</h2>
+              <p class="shop-quote" id="catShopQuote">"Meow... welcome, Beef! Defeat bosses for coins &amp; buy legendary gear for your squad!"</p>
+            </div>
+          </div>
+          <div class="shop-wallet">
+            <div class="wallet-pill" id="shopWalletCoins">💰 0</div>
+            <button class="shop-close-btn" onclick="closeCatShop()">✕ CLOSE</button>
+          </div>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </div>
+
+    <!-- ⚡ BOSS SELECT (SKIP TO ANY BOSS) MODAL -->
+    <div class="shop-modal hidden" id="bossSelectModal" onclick="if(event.target.id==='bossSelectModal') closeBossSelectModal()">
+      <div class="shop-window">
+        <div class="shop-top">
+          <div>
+            <h2 style="margin:0;font-family:Impact,'Arial Black',sans-serif;color:var(--gold);letter-spacing:1.4px;font-size:1.5rem;">⚡ BOSS SELECT — SKIP TO ANY BOSS!!</h2>
+            <p class="shop-quote" style="margin-top:4px;">Pick any Family Boss (Round 1 or Round 2), any Wild Animal from Sets 1–3, or jump straight to 👑 FINAL BOSS LEXI!</p>
+          </div>
+          <button class="shop-close-btn" onclick="closeBossSelectModal()">✕ CLOSE</button>
+        </div>
+        <div id="bossSelectContent"></div>
+      </div>
+    </div>
+
+    <!-- ⚠️ WILD AMBUSH CHOICE POP-UP (YES / NO — EXIT TO MAP) -->
+    <div class="shop-modal hidden" id="ambushModal">
+      <div class="popup-card">
+        <img class="popup-portrait" id="ambushPortrait" src="assets/wolf.jpg" alt="Wild Predator" />
+        <h2 id="ambushTitle">⚠️ WILD AMBUSH!!</h2>
+        <p id="ambushDesc">A roaming wild beast caught Beef before he reached the poop! Do you want to fight it right now, or escape back onto the map?</p>
+        <div class="popup-actions">
+          <button class="popup-btn-primary" onclick="confirmAmbushFight(true)">⚔️ YES — FIGHT NOW!</button>
+          <button class="popup-btn-secondary" onclick="confirmAmbushFight(false)">🏃 NO — EXIT TO MAP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🎉 CONGRATULATIONS! FINAL BOSS VICTORY MODAL -->
+    <div class="shop-modal hidden" id="congratsModal" onclick="if(event.target.id==='congratsModal') closeCongratsModal()">
+      <div class="popup-card congrats-card">
+        <div style="font-size:3rem;line-height:1;">👑🏆🎉</div>
+        <h2>CONGRATULATIONS!!</h2>
+        <img class="popup-portrait" src="assets/beef.jpg" alt="Champion Beef" />
+        <p id="congratsDesc"><strong>YOU DEFEATED FINAL BOSS QUEEN LEXI!!</strong><br/>Beef &amp; the entire Family Squad are the ultimate <strong>POOP KOMBAT CHAMPIONS</strong>!!</p>
+        <div class="popup-actions">
+          <button class="popup-btn-festive" onclick="closeCongratsModal()">🌲 KEEP EXPLORING!</button>
+          <button class="popup-btn-primary" onclick="closeCongratsModal(); openBossSelectModal();">⚡ BOSS SELECT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🎄 MERRY CHRISTMAS MOM! HOLIDAY GIFT WELCOME POP-UP -->
+    <div class="shop-modal hidden" id="christmasModal">
+      <div class="popup-card christmas-card">
+        <div style="font-size:2.9rem;line-height:1;">🎄✨🎁✨🎄</div>
+        <h2>MERRY CHRISTMAS MOM!!</h2>
+        <img class="popup-portrait" src="assets/beef.jpg" alt="Beef says Merry Christmas!" />
+        <p style="font-size:1.08rem;">
+          ❤️ <strong>Surprise!</strong> Ben built this custom family video game just for you as a special Christmas gift — starring <strong>Beef</strong>, <strong>Lexi</strong>, and the whole family! 🐶🎄
+        </p>
+        <div class="popup-actions">
+          <button class="popup-btn-festive" onclick="closeChristmasModal()">🎁 OPEN GIFT &amp; PLAY!!</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="viewSound" class="view">
+      <header class="mk-panel sb-header">
+        <div class="brand">
+          <img class="beef-avatar" id="beefAvatar" src="assets/beef.jpg" alt="Beef" />
+          <div>
+            <h1 style="margin:0;color:var(--gold);font-family:Impact,sans-serif;letter-spacing:1.4px;">BEEF'S SOUNDBOARD LAB</h1>
+            <p style="margin:4px 0 0;color:var(--muted);">Press a button (or keys 1–8), watch real Beef, and score his reaction!</p>
+          </div>
+        </div>
+        <div class="score-pill"><small>Beef Hype Score</small><strong id="totalScore">0</strong></div>
+      </header>
+
+      <section class="mk-panel controls">
+        <div class="slider-group">
+          <label for="volumeSlider">🔊 Volume</label>
+          <input id="volumeSlider" type="range" min="0.1" max="1" step="0.05" value="0.6" />
+          <span class="badge" id="volumeLabel">60%</span>
+        </div>
+        <div class="slider-group">
+          <label for="pitchSlider">🎛️ Pitch Magic</label>
+          <input id="pitchSlider" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
+          <span class="badge" id="pitchLabel">1.0x</span>
+        </div>
+      </section>
+
+      <section class="sound-grid" id="soundGrid"></section>
+
+      <section class="bottom-grid">
+        <div class="mk-panel panel">
+          <h2>🧪 STEP 2: HOW DID BEEF REACT?</h2>
+          <div class="last-played" id="lastPlayed">Tap any sound button above first!</div>
+          <div class="reaction-buttons">
+            <button class="react-btn" onclick="scoreReaction(0, '😴')">😴 Ignored It<span>+0 pts</span></button>
+            <button class="react-btn" onclick="scoreReaction(10, '🤨')">🤨 Head Tilt!<span>+10 pts</span></button>
+            <button class="react-btn" onclick="scoreReaction(25, '🐾')">🐾 Came Running!<span>+25 pts</span></button>
+            <button class="react-btn" onclick="scoreReaction(50, '🤯')">🤯 ZOOMIES / BARK!<span>+50 pts</span></button>
+          </div>
+        </div>
+        <div class="mk-panel panel">
+          <h2>🏆 BEEF'S FAVORITE SOUNDS</h2>
+          <ul class="leaderboard-list" id="leaderboard"></ul>
+          <button class="reset-btn" onclick="resetScores()">Reset Scores</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 🧩 MODULAR GAME SCRIPTS (Works directly over file://!) -->
+  <script src="audio.js"></script>
+  <script src="data.js"></script>
+  <script src="sprites.js"></script>
+  <script src="wilderness.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
