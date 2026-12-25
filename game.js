@@ -1513,7 +1513,7 @@ function runEnemyTurn() {
   game.battle.pendingEnemyTurn = false;
   game.battle.turnCount += 1;
   const enemy = game.battle.enemy;
-  const isR2 = !game.battle.isWild && game.battle.round >= 2;
+  const isR2 = !game.battle.isWild && !game.battle.isBeastRender && !game.battle.isFinalBoss && game.battle.round >= 2;
   const fighter = getActiveFighter();
 
   // 👑 FINAL BOSS LEXI'S 3 ICONIC SIGNATURE MOVES (Butt Check, Wet Beard Shake, & Mega Face Lick!)
@@ -1598,11 +1598,11 @@ function runEnemyTurn() {
     }
   }
 
-  // Round 2 Family Boss Signature Moves (Full-Body Articulated!)
-  if (isR2 && (game.battle.turnCount === 1 || Math.random() < 0.65)) {
+  // Round 2 Family Boss Signature Moves ONLY (1 out of every 3 attacks — DOUBLE DAMAGE!)
+  if (isR2 && enemy.signatureMove && game.battle.turnCount % 3 === 0) {
     const sig = enemy.signatureMove;
     let dmg = sig.min + Math.floor(Math.random() * (sig.max - sig.min + 1));
-    if (game.battle.enemyWeakened) { dmg = Math.max(10, Math.round(dmg * 0.6)); game.battle.enemyWeakened = false; }
+    if (game.battle.enemyWeakened) { dmg = Math.max(18, Math.round(dmg * 0.6)); game.battle.enemyWeakened = false; }
     game.battle.enemyQuote = sig.quote;
 
     if (sig.id === "hair_flick") {
@@ -1929,7 +1929,7 @@ function updateWilderness(dt) {
       const tx = pr.homeX + Math.cos(pr.phase) * pr.patrolRx;
       const ty = pr.homeY + Math.sin(pr.phase * 1.25) * pr.patrolRy;
       const ang = Math.atan2(ty - pr.y, tx - pr.x);
-      const step = Math.min(Math.hypot(tx - pr.x, ty - pr.y), 110 * dt);
+      const step = Math.min(Math.hypot(tx - pr.x, ty - pr.y), 72 * dt);
       pr.x += Math.cos(ang) * step;
       pr.y += Math.sin(ang) * step;
     }

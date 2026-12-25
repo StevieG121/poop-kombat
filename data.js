@@ -107,7 +107,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "OKAY FINE!! YOU'RE TOO GROSS! I GIVE UP!!",
     winQuote: "GOTCHA!! BUBBLE BATH TIME, BEEF!!",
     signatureMove: {
-      id: "hair_flick", name: "SUPER HAIR FLICK WHIP", emoji: "💇‍♀️", anim: "hair_whip", min: 24, max: 32,
+      id: "hair_flick", name: "SUPER HAIR FLICK WHIP", emoji: "💇‍♀️", anim: "hair_whip", min: 48, max: 64,
       quote: "HI-YAH!! HAIR FLICK RIGHT IN YOUR FACE!!",
       beefReact: "OW!! BLONDE HAIR IN MY EYES & NOSE!!",
     },
@@ -126,7 +126,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "ALRIGHT DUDE, YOU WIN! WHAT A BEAST!",
     winQuote: "BOOM! Uncle T saves the day!",
     signatureMove: {
-      id: "kiss_fart", name: "KISS-STORM + FART COMBO", emoji: "😘", anim: "kiss_fart", min: 26, max: 34,
+      id: "kiss_fart", name: "KISS-STORM + FART COMBO", emoji: "😘", anim: "kiss_fart", min: 52, max: 68,
       quote: "MWAH! MWAH! MWAH! ...AND PFFFRRRRT!!",
       beefReact: "SO MANY KISSES—WAIT, EWWW THAT FART!!",
     },
@@ -145,7 +145,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "EWWW!! I NEED A GALLON OF HAND SANITIZER!!",
     winQuote: "DOUBLE SHAMPOO BATH FOR YOU, BEEF!!",
     signatureMove: {
-      id: "stacy_fart", name: "TOXIC STACY MEGA-FART", emoji: "💨", anim: "fart", min: 27, max: 36,
+      id: "stacy_fart", name: "TOXIC STACY MEGA-FART", emoji: "💨", anim: "fart", min: 54, max: 72,
       quote: "EXCUSE ME!! STACY MEGA-FART BLAST!!",
       beefReact: "WHOA!! EVEN MY POOP BREATH CAN'T BEAT THAT!!",
     },
@@ -164,7 +164,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "WELL I'LL BE! THAT DOG REALLY WANTED THAT POOP!",
     winQuote: "HA! Papa still got it! Wash up, pal!",
     signatureMove: {
-      id: "papa_snore", name: "EARTHQUAKE SONIC SNORE", emoji: "💤", anim: "snore", min: 28, max: 37,
+      id: "papa_snore", name: "EARTHQUAKE SONIC SNORE", emoji: "💤", anim: "snore", min: 56, max: 74,
       quote: "ZZZZZZ-HRRRK-SHOOOOOO!!",
       beefReact: "MY EARS!! PAPA'S SNORING IS SHAKING THE EARTH!!",
     },
@@ -183,7 +183,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "WHOA!! BEEF'S GOT SERIOUS MOVES! RESPECT!!",
     winQuote: "TOO CLEAN!! STEPHEN TAKES THE W!!",
     signatureMove: {
-      id: "stephen_tornado", name: "⚡ TURBO CURL-SPIN TORNADO KICK", emoji: "🌪️", anim: "kick", min: 28, max: 38,
+      id: "stephen_tornado", name: "⚡ TURBO CURL-SPIN TORNADO KICK", emoji: "🌪️", anim: "kick", min: 56, max: 76,
       quote: "SPINNING TORNADO KICK!! WATCH THE HAIR!! ⚡",
       beefReact: "WHOA!! DIZZY FROM STEPHEN'S TORNADO KICK!!",
     },
@@ -202,7 +202,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "OH MY GOODNESS!! WHAT A STRONG LITTLE PUPPY!!",
     winQuote: "NOW COME WASH YOUR PAWS FOR COOKIES, BEEF!!",
     signatureMove: {
-      id: "grandma_cookies", name: "🍪 SUPER GRANDMA COOKIE-STORM!!", emoji: "🍪", anim: "punch", min: 29, max: 39,
+      id: "grandma_cookies", name: "🍪 SUPER GRANDMA COOKIE-STORM!!", emoji: "🍪", anim: "punch", min: 58, max: 78,
       quote: "FRESH OUT OF THE OVEN!! HUNDRED-COOKIE BARRAGE!! 🍪💥",
       beefReact: "SO MANY HOT COOKIES!! DELICIOUS BUT OW!!",
     },
@@ -221,7 +221,7 @@ const FAMILY_BOSSES = [
     defeatQuote: "NO WAY!! BEEF BEAT THE CREATOR OF THE GAME!!",
     winQuote: "GG BEEF!! NOBODY BEATS SWOLE BEN!!",
     signatureMove: {
-      id: "ben_punch", name: "ULTRA MUSCLE LAUNCH PUNCH", emoji: "🥊", anim: "mega_punch", min: 30, max: 40,
+      id: "ben_punch", name: "ULTRA MUSCLE LAUNCH PUNCH", emoji: "🥊", anim: "mega_punch", min: 60, max: 80,
       quote: "SUPER MUSCLE PUNCH!! FLY OUT OF THE SCREEN!!",
       beefReact: "WHOOOOOAAAA!! I'M FLYING OUT OF THE SCREEN!!",
     },
